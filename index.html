@@ -312,9 +312,125 @@
     .cards { animation: fadeUp 0.5s ease 0.15s both; }
     footer { animation: fadeUp 0.5s ease 0.3s both; }
 
+    /* Search */
+    .search-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      padding: 20px 0 4px;
+      background: linear-gradient(var(--bg) 78%, transparent);
+      animation: fadeUp 0.5s ease 0.05s both;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 8px 0 18px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: color-mix(in srgb, var(--accent1) 55%, transparent);
+      background: var(--surface2);
+    }
+
+    .search-icon {
+      color: var(--muted);
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .search-box:focus-within .search-icon { color: var(--accent1); }
+
+    #search {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      padding: 16px 0;
+      letter-spacing: 0.01em;
+    }
+
+    #search::placeholder { color: var(--muted); }
+    #search::-webkit-search-cancel-button { display: none; }
+
+    .search-kbd {
+      font-size: 10px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 7px;
+    }
+
+    .search-clear {
+      display: none;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: 'DM Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      border-radius: 6px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .search-clear:hover { color: var(--accent1); border-color: var(--accent1); }
+
+    .search-box.has-query .search-clear { display: block; }
+    .search-box.has-query .search-kbd { display: none; }
+
+    .search-meta {
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      min-height: 14px;
+      padding: 10px 2px 0;
+    }
+
+    .search-meta b { color: var(--accent1); font-weight: 500; }
+
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 56px 24px;
+      margin: 32px 0 48px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.8;
+    }
+
+    .no-results .nr-icon { font-size: 28px; display: block; margin-bottom: 12px; }
+    .no-results .nr-title {
+      font-family: 'Fraunces', serif;
+      font-size: 20px;
+      color: var(--text);
+      display: block;
+    }
+
+    .is-hidden { display: none !important; }
+
+    body.searched .section-label,
+    body.searched .cards { animation: none; }
+
     @media (max-width: 600px) {
       .card { padding: 20px; }
       .card-url { display: none; }
+      .search-kbd { display: none; }
+      .search-box { padding-left: 14px; }
     }
   </style>
 </head>
@@ -330,12 +446,30 @@
     </div>
   </header>
 
+  <div class="search-wrap">
+    <div class="search-box" id="searchBox">
+      <svg class="search-icon" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search apps, people or ideas (try game, chores, Lillian)"
+             autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"
+             aria-label="Search apps">
+      <span class="search-kbd" aria-hidden="true">/</span>
+      <button class="search-clear" id="searchClear" type="button" aria-label="Clear search">Clear</button>
+    </div>
+    <div class="search-meta" id="searchMeta" aria-live="polite"></div>
+  </div>
+
+  <div class="no-results" id="noResults">
+    <span class="nr-icon">🔍</span>
+    <span class="nr-title">Nothing matches that</span>
+    Try a broader word like <em>game</em>, <em>health</em>, <em>kids</em> or a name like <em>Michelle</em>.
+  </div>
+
   <div class="section-label">Michelle</div>
 
   <div class="cards">
 
     <!-- My Cycle -->
-    <a class="card" href="https://danspengeman-creator.github.io/cycles/" target="_blank"
+    <a class="card" data-keywords="period menstrual menstruation fertility ovulation hormones women moon lunar phases calendar symptoms health wellness tracker log notifications reminders" href="https://danspengeman-creator.github.io/cycles/" target="_blank"
        style="--card-accent: #a47bd4;">
       <div class="card-top">
         <span class="card-icon">🌙</span>
@@ -353,7 +487,7 @@
     </a>
 
     <!-- Sleep Journal -->
-    <a class="card" href="https://danspengeman-creator.github.io/sleeptracker/" target="_blank"
+    <a class="card" data-keywords="sleep bed bedtime insomnia rest nap tired dreams journal diary log health wellness tracker" href="https://danspengeman-creator.github.io/sleeptracker/" target="_blank"
        style="--card-accent: #818cf8;">
       <div class="card-top">
         <span class="card-icon">😴</span>
@@ -369,7 +503,7 @@
     </a>
 
     <!-- Spengeman Family Natal Chart -->
-    <a class="card" href="https://danspengeman-creator.github.io/natal/" target="_blank"
+    <a class="card" data-keywords="astrology horoscope zodiac stars birth chart signs planets sun moon rising family spiritual" href="https://danspengeman-creator.github.io/natal/" target="_blank"
        style="--card-accent: #f4a261;">
       <div class="card-top">
         <span class="card-icon">✨</span>
@@ -385,7 +519,7 @@
     </a>
 
     <!-- Linktree QR -->
-    <a class="card" href="https://danspengeman-creator.github.io/map_qr/" target="_blank"
+    <a class="card" data-keywords="qr code scan barcode linktree links contact social share phone" href="https://danspengeman-creator.github.io/map_qr/" target="_blank"
        style="--card-accent: #34d399;">
       <div class="card-top">
         <span class="card-icon">📱</span>
@@ -401,7 +535,7 @@
     </a>
 
     <!-- Tarot Card Readings -->
-    <a class="card" href="https://danspengeman-creator.github.io/tarot/" target="_blank"
+    <a class="card" data-keywords="tarot cards fortune telling reading divination oracle spiritual mystic astrology future" href="https://danspengeman-creator.github.io/tarot/" target="_blank"
        style="--card-accent: #a78bfa;">
       <div class="card-top">
         <span class="card-icon">🔮</span>
@@ -417,7 +551,7 @@
     </a>
 
     <!-- Crystal Healing Encyclopedia -->
-    <a class="card" href="https://danspengeman-creator.github.io/crystals/" target="_blank"
+    <a class="card" data-keywords="crystals gems stones gemstones minerals rocks healing energy chakra spiritual encyclopedia reference" href="https://danspengeman-creator.github.io/crystals/" target="_blank"
        style="--card-accent: #a78bfa;">
       <div class="card-top">
         <span class="card-icon">💎</span>
@@ -433,7 +567,7 @@
     </a>
 
     <!-- Human Bones -->
-    <a class="card" href="https://danspengeman-creator.github.io/anatomy/index.html" target="_blank"
+    <a class="card" data-keywords="bones skeleton skull anatomy body human science biology medical learn education reference" href="https://danspengeman-creator.github.io/anatomy/index.html" target="_blank"
        style="--card-accent: #e5e7eb;">
       <div class="card-top">
         <span class="card-icon">🦴</span>
@@ -449,7 +583,7 @@
     </a>
 
     <!-- Run Tracker -->
-    <a class="card" href="https://danspengeman-creator.github.io/run-tracker/" target="_blank"
+    <a class="card" data-keywords="run running jog jogging cardio exercise workout fitness race marathon 5k miles steps pace weather training health" href="https://danspengeman-creator.github.io/run-tracker/" target="_blank"
        style="--card-accent: #38bdf8;">
       <div class="card-top">
         <span class="card-icon">🏃‍♀️</span>
@@ -472,7 +606,7 @@
   <div class="cards">
 
     <!-- Lillian's Calendar -->
-    <a class="card" href="https://danspengeman-creator.github.io/lillians_calendar/" target="_blank"
+    <a class="card" data-keywords="calendar schedule events dates plans agenda planner" href="https://danspengeman-creator.github.io/lillians_calendar/" target="_blank"
        style="--card-accent: #fb923c;">
       <div class="card-top">
         <span class="card-icon">📅</span>
@@ -488,7 +622,7 @@
     </a>
 
     <!-- Lillian's Video Messages -->
-    <a class="card" href="https://danspengeman-creator.github.io/messages/" target="_blank"
+    <a class="card" data-keywords="video videos youtube messages friends share watch clips chat" href="https://danspengeman-creator.github.io/messages/" target="_blank"
        style="--card-accent: #fb923c;">
       <div class="card-top">
         <span class="card-icon">🎥</span>
@@ -505,7 +639,7 @@
     </a>
 
     <!-- Ice Cream Flavor Log -->
-    <a class="card" href="https://danspengeman-creator.github.io/icecreams/" target="_blank"
+    <a class="card" data-keywords="ice cream icecream dessert treat sweets food flavors ranking rankings favorites log tracker" href="https://danspengeman-creator.github.io/icecreams/" target="_blank"
        style="--card-accent: #f9a8d4;">
       <div class="card-top">
         <span class="card-icon">🍦</span>
@@ -521,7 +655,7 @@
     </a>
 
     <!-- Pong -->
-    <a class="card" href="https://danspengeman-creator.github.io/pong/" target="_blank"
+    <a class="card" data-keywords="game games gaming arcade paddle paddles ping pong table tennis play fun retro classic video game multiplayer two player sports ball" href="https://danspengeman-creator.github.io/pong/" target="_blank"
        style="--card-accent: #22d3ee;">
       <div class="card-top">
         <span class="card-icon">🏓</span>
@@ -538,7 +672,7 @@
     </a>
 
     <!-- The Latin Spellbook -->
-    <a class="card" href="https://danspengeman-creator.github.io/latin_spells/" target="_blank"
+    <a class="card" data-keywords="harry potter wizard wizards magic spells spellbook wand hogwarts latin language learn audio sounds fantasy book" href="https://danspengeman-creator.github.io/latin_spells/" target="_blank"
        style="--card-accent: #a78bfa;">
       <div class="card-top">
         <span class="card-icon">🪄</span>
@@ -561,7 +695,7 @@
   <div class="cards">
 
     <!-- Field IQ -->
-    <a class="card" href="https://github.com/danspengeman-creator/baseball_training" target="_blank"
+    <a class="card" data-keywords="baseball softball sports practice training coach drills game situations little league youth learn" href="https://github.com/danspengeman-creator/baseball_training" target="_blank"
        style="--card-accent: #4ade80;">
       <div class="card-top">
         <span class="card-icon">⚾</span>
@@ -577,7 +711,7 @@
     </a>
 
     <!-- Pong -->
-    <a class="card" href="https://danspengeman-creator.github.io/pong/" target="_blank"
+    <a class="card" data-keywords="game games gaming arcade paddle paddles ping pong table tennis play fun retro classic video game multiplayer two player sports ball" href="https://danspengeman-creator.github.io/pong/" target="_blank"
        style="--card-accent: #22d3ee;">
       <div class="card-top">
         <span class="card-icon">🏓</span>
@@ -600,7 +734,7 @@
   <div class="cards">
 
     <!-- PT Tracker -->
-    <a class="card" href="https://danspengeman-creator.github.io/exercises/" target="_blank"
+    <a class="card" data-keywords="physical therapy pt rehab rehabilitation recovery exercises stretches injury elbow routine health tracker" href="https://danspengeman-creator.github.io/exercises/" target="_blank"
        style="--card-accent: #60a5fa;">
       <div class="card-top">
         <span class="card-icon">🏋️</span>
@@ -616,7 +750,7 @@
     </a>
 
     <!-- Gym Workouts -->
-    <a class="card" href="https://danspengeman-creator.github.io/gymworkouts/" target="_blank"
+    <a class="card" data-keywords="gym weights weightlifting lifting strength training exercise workout workouts fitness reps sets coach muscle" href="https://danspengeman-creator.github.io/gymworkouts/" target="_blank"
        style="--card-accent: #f97316;">
       <div class="card-top">
         <span class="card-icon">💪</span>
@@ -633,7 +767,7 @@
     </a>
 
     <!-- My QR Code -->
-    <a class="card" href="https://danspengeman-creator.github.io/my_qr/" target="_blank"
+    <a class="card" data-keywords="qr code scan barcode linktree links contact share phone" href="https://danspengeman-creator.github.io/my_qr/" target="_blank"
        style="--card-accent: #34d399;">
       <div class="card-top">
         <span class="card-icon">📲</span>
@@ -649,7 +783,7 @@
     </a>
 
     <!-- Linktree (contact info) -->
-    <a class="card" href="https://spengeman.com/linktree" target="_blank"
+    <a class="card" data-keywords="linktree links contact info phone email social profile bio" href="https://spengeman.com/linktree" target="_blank"
        style="--card-accent: #2dd4bf;">
       <div class="card-top">
         <span class="card-icon">👤</span>
@@ -665,7 +799,7 @@
     </a>
 
     <!-- WRX Tire Tracker -->
-    <a class="card" href="https://danspengeman-creator.github.io/tire_swaps/" target="_blank"
+    <a class="card" data-keywords="car cars auto vehicle subaru wrx tires tire wheels rotation swap maintenance service garage snow winter" href="https://danspengeman-creator.github.io/tire_swaps/" target="_blank"
        style="--card-accent: #94a3b8;">
       <div class="card-top">
         <span class="card-icon">🚗</span>
@@ -681,7 +815,7 @@
     </a>
 
     <!-- Daily Affirmations -->
-    <a class="card" href="https://danspengeman-creator.github.io/affirmations/" target="_blank"
+    <a class="card" data-keywords="affirmations positive positivity motivation mindset meditation mental health wellness self care audio voice spoken inspiration quotes" href="https://danspengeman-creator.github.io/affirmations/" target="_blank"
        style="--card-accent: #f472b6;">
       <div class="card-top">
         <span class="card-icon">🗣️</span>
@@ -703,7 +837,7 @@
   <div class="cards">
 
     <!-- House Chores -->
-    <a class="card" href="https://danspengeman-creator.github.io/housechores/" target="_blank"
+    <a class="card" data-keywords="chores cleaning clean housework tasks todo to-do trash garbage recycling bins towels sheets laundry home house cleanup" href="https://danspengeman-creator.github.io/housechores/" target="_blank"
        style="--card-accent: #7c5cbf;">
       <div class="card-top">
         <span class="card-icon">🧺</span>
@@ -720,7 +854,7 @@
     </a>
 
     <!-- Tantric Connection -->
-    <a class="card" href="https://danspengeman-creator.github.io/tantric/" target="_blank"
+    <a class="card" data-keywords="tantra tantric intimacy romance relationship marriage love connection date night" href="https://danspengeman-creator.github.io/tantric/" target="_blank"
        style="--card-accent: #cc3366;">
       <div class="card-top">
         <span class="card-icon">💞</span>
@@ -736,7 +870,7 @@
     </a>
 
     <!-- Kids Movies -->
-    <a class="card" href="https://danspengeman-creator.github.io/movies/" target="_blank"
+    <a class="card" data-keywords="movies movie films cinema theater theaters showtimes streaming trailers watch tv family movie night amc" href="https://danspengeman-creator.github.io/movies/" target="_blank"
        style="--card-accent: #5b9cf6;">
       <div class="card-top">
         <span class="card-icon">🎬</span>
@@ -753,7 +887,7 @@
     </a>
 
     <!-- Kids Food Preference Tracker -->
-    <a class="card" href="https://danspengeman-creator.github.io/kids_food/" target="_blank"
+    <a class="card" data-keywords="food meals restaurants dining eat eating picky favorites menu dinner lunch preferences tracker" href="https://danspengeman-creator.github.io/kids_food/" target="_blank"
        style="--card-accent: #7ecba1;">
       <div class="card-top">
         <span class="card-icon">🍕</span>
@@ -770,7 +904,7 @@
     </a>
 
     <!-- QR Code Generator -->
-    <a class="card" href="https://danspengeman-creator.github.io/qrcode/" target="_blank"
+    <a class="card" data-keywords="qr code generator make create barcode scan wifi wi-fi url link tool" href="https://danspengeman-creator.github.io/qrcode/" target="_blank"
        style="--card-accent: #e8c97e;">
       <div class="card-top">
         <span class="card-icon">⬛</span>
@@ -786,7 +920,7 @@
     </a>
 
     <!-- Link Shortener -->
-    <a class="card" href="https://danspengeman-creator.github.io/link-shortener/" target="_blank"
+    <a class="card" data-keywords="url shortener short links redirect share tool" href="https://danspengeman-creator.github.io/link-shortener/" target="_blank"
        style="--card-accent: #f87171;">
       <div class="card-top">
         <span class="card-icon">🔗</span>
@@ -802,7 +936,7 @@
     </a>
 
     <!-- Digital Filing Cabinet -->
-    <a class="card" href="http://dan-ds1019.follow-enigmatic.ts.net:8010" target="_blank"
+    <a class="card" data-keywords="paperless documents docs scans scanned paperwork files filing records archive receipts taxes bills nas synology server self hosted" href="http://dan-ds1019.follow-enigmatic.ts.net:8010" target="_blank"
        style="--card-accent: #fcd34d;">
       <div class="card-top">
         <span class="card-icon">🗄️</span>
@@ -819,7 +953,7 @@
     </a>
 
     <!-- Mealie Recipe Server -->
-    <a class="card" href="http://dan-ds1019.follow-enigmatic.ts.net:9925/g/home" target="_blank"
+    <a class="card" data-keywords="recipes recipe cooking cook food meals meal planning dinner kitchen cookbook grocery shopping list nas server" href="http://dan-ds1019.follow-enigmatic.ts.net:9925/g/home" target="_blank"
        style="--card-accent: #86efac;">
       <div class="card-top">
         <span class="card-icon">🍽️</span>
@@ -836,7 +970,7 @@
     </a>
 
     <!-- Kids Allowance Tracker -->
-    <a class="card" href="https://spengeman.com/allowance" target="_blank"
+    <a class="card" data-keywords="allowance money cash savings save bank piggy chores earn spend budget finance" href="https://spengeman.com/allowance" target="_blank"
        style="--card-accent: #fbbf24;">
       <div class="card-top">
         <span class="card-icon">💰</span>
@@ -852,7 +986,7 @@
     </a>
 
     <!-- Spengeman Family Tree -->
-    <a class="card" href="https://danspengeman-creator.github.io/familytree/" target="_blank"
+    <a class="card" data-keywords="family tree genealogy ancestry ancestors relatives history heritage grandparents" href="https://danspengeman-creator.github.io/familytree/" target="_blank"
        style="--card-accent: #4ade80;">
       <div class="card-top">
         <span class="card-icon">🌳</span>
@@ -868,7 +1002,7 @@
     </a>
 
     <!-- Gifts -->
-    <a class="card" href="https://spengeman.com/gifts" target="_blank"
+    <a class="card" data-keywords="gifts gift presents christmas holiday holidays birthday wishlist wish list shopping ideas registry santa" href="https://spengeman.com/gifts" target="_blank"
        style="--card-accent: #f472b6;">
       <div class="card-top">
         <span class="card-icon">🎁</span>
@@ -890,7 +1024,7 @@
   <div class="cards">
 
     <!-- Lillian's Birthday Party -->
-    <a class="card" href="https://spengeman.com/lillian-party" target="_blank"
+    <a class="card" data-keywords="birthday party celebration invitation invite rsvp event cake guests planning" href="https://spengeman.com/lillian-party" target="_blank"
        style="--card-accent: #c084fc;">
       <div class="card-top">
         <span class="card-icon">🎀</span>
@@ -907,7 +1041,7 @@
 
 
     <!-- Nolan's Birthday Party -->
-    <a class="card" href="https://danspengeman-creator.github.io/nolan_birthday/" target="_blank"
+    <a class="card" data-keywords="birthday party celebration invitation invite rsvp event park bike cake guests 7th seven" href="https://danspengeman-creator.github.io/nolan_birthday/" target="_blank"
        style="--card-accent: #4ade80;">
       <div class="card-top">
         <span class="card-icon">🚲</span>
@@ -931,7 +1065,7 @@
     <div class="cards">
 
       <!-- DynaSplint Tracker -->
-      <a class="card" href="https://danspengeman-creator.github.io/dynasplint/" target="_blank"
+      <a class="card" data-keywords="brace splint elbow stretch rehab physical therapy recovery injury health wear time" href="https://danspengeman-creator.github.io/dynasplint/" target="_blank"
          style="--card-accent: #38bdf8;">
         <div class="card-top">
           <span class="card-icon">🦾</span>
@@ -957,5 +1091,206 @@
   </footer>
 
 </div>
+
+<script>
+(function () {
+  // Who each section is for, plus the words people might use for them.
+  var SECTION_WORDS = {
+    'michelle':  'michelle mom mommy mother wife her',
+    'lillian':   'lillian lily lil daughter girl kid kids child children',
+    'nolan':     'nolan son boy kid kids child children',
+    'dan':       'dan daniel dad daddy father husband',
+    'web apps':  'family household home everyone shared web apps tools',
+    'seasonal':  'seasonal holiday holidays event events',
+    'archived':  'archived archive old retired inactive past'
+  };
+
+  // Words in a card that imply who it is for, even outside that person's section.
+  var CARD_WORDS = [
+    [/\bkids?\b|\blillian|\bnolan/, 'kid kids child children family'],
+    [/\blillian/, 'lillian lily lil daughter girl'],
+    [/\bnolan/, 'nolan son boy'],
+    [/\bmichelle/, 'michelle mom mommy mother wife'],
+    [/\bdan\b|\bdan's/, 'dan dad daddy father husband'],
+    [/\bcouple\b|dan and michelle/, 'couple parents mom dad michelle dan husband wife']
+  ];
+
+  // Query words that should also look for other words.
+  var QUERY_SYNONYMS = {
+    mama: 'mom', mum: 'mom', papa: 'dad', pops: 'dad',
+    lilly: 'lily', kiddos: 'kids', boys: 'boy', girls: 'girl',
+    clean: 'cleaning', excercise: 'exercise', film: 'movie', films: 'movie',
+    present: 'gifts', presents: 'gifts', xmas: 'christmas', bday: 'birthday',
+    vid: 'video', vids: 'video', doctor: 'health',
+    show: 'movie', shows: 'movie'
+  };
+
+  function norm(s) {
+    return (s || '').toLowerCase()
+      .replace(/[\u2019']/g, '')
+      .replace(/&amp;/g, ' ')
+      .replace(/[^a-z0-9]+/g, ' ')
+      .trim();
+  }
+
+  var input = document.getElementById('search');
+  var box = document.getElementById('searchBox');
+  var clearBtn = document.getElementById('searchClear');
+  var meta = document.getElementById('searchMeta');
+  var noResults = document.getElementById('noResults');
+  var archive = document.querySelector('details.archive');
+  var archiveWasOpen = archive ? archive.open : false;
+
+  // Pair every section label with its card list.
+  var groups = [];
+  document.querySelectorAll('.cards').forEach(function (list) {
+    var label = list.previousElementSibling;
+    if (!label || !label.classList.contains('section-label')) return;
+    var section = label.textContent.trim().toLowerCase();
+    var items = [];
+    list.querySelectorAll('a.card').forEach(function (card) {
+      var name = card.querySelector('.card-name');
+      var raw = [
+        name && name.textContent,
+        card.querySelector('.card-desc') && card.querySelector('.card-desc').textContent,
+        Array.prototype.map.call(card.querySelectorAll('.tag'), function (t) { return t.textContent; }).join(' '),
+        (card.getAttribute('href') || '').replace(/dan-ds1019/, 'nas'),
+        card.dataset.keywords
+      ].join(' ').toLowerCase();
+      var extra = [SECTION_WORDS[section] || section];
+      var visible = (name ? name.textContent : '') + ' ' + card.textContent.replace(card.querySelector('.card-url') ? card.querySelector('.card-url').textContent : '', '');
+      visible = visible.toLowerCase();
+      CARD_WORDS.forEach(function (pair) { if (pair[0].test(visible)) extra.push(pair[1]); });
+      var words = norm(raw + ' ' + extra.join(' ')).split(' ');
+      var nameWords = norm(name && name.textContent).split(' ');
+      items.push({ el: card, words: words, nameWords: nameWords });
+    });
+    groups.push({ label: label, list: list, items: items, archive: list.closest('details.archive') });
+  });
+
+  var total = 0;
+  var seen = {};
+  groups.forEach(function (g) {
+    if (g.archive) return;
+    g.items.forEach(function (it) {
+      var href = it.el.getAttribute('href');
+      if (!seen[href]) { seen[href] = 1; total++; }
+    });
+  });
+
+  // exact: whole words only (with simple plurals); otherwise prefix matching for partial typing.
+  function wordMatches(q, words, exact) {
+    for (var i = 0; i < words.length; i++) {
+      var w = words[i];
+      if (exact ? (w === q || w === q + 's' || w === q + 'es') : w.indexOf(q) === 0) return true;
+    }
+    return false;
+  }
+
+  function termMatches(term, words, exact) {
+    if (wordMatches(term, words, exact)) return true;
+    var syn = QUERY_SYNONYMS[term];
+    if (syn && wordMatches(syn, words, exact)) return true;
+    // Simple plural / -ing forms: "games" -> "game", "running" -> "run".
+    if (term.length > 3 && /s$/.test(term) && wordMatches(term.slice(0, -1), words, exact)) return true;
+    if (term.length > 4 && /es$/.test(term) && wordMatches(term.slice(0, -2), words, exact)) return true;
+    if (term.length > 5 && /ing$/.test(term) && wordMatches(term.replace(/(.)\1?ing$/, '$1'), words, exact)) return true;
+    return false;
+  }
+
+  var allItems = [];
+  groups.forEach(function (g) { allItems = allItems.concat(g.items); });
+
+  // A term uses whole-word matching when some card has it as a whole word,
+  // so "car" finds the WRX without also matching "cardio" or "cards".
+  function modeFor(term) {
+    return allItems.some(function (it) { return termMatches(term, it.words, true); });
+  }
+
+  function run() {
+    var q = norm(input.value);
+    var terms = q ? q.split(' ') : [];
+    var searching = terms.length > 0;
+    if (searching) document.body.classList.add('searched');
+    box.classList.toggle('has-query', input.value.length > 0);
+
+    var modes = terms.map(modeFor);
+    var shown = 0;
+    var shownSeen = {};
+    var archiveHits = 0;
+
+    groups.forEach(function (g) {
+      var hits = 0;
+      g.items.forEach(function (it) {
+        var ok = !searching || terms.every(function (t, i) { return termMatches(t, it.words, modes[i]); });
+        it.el.classList.toggle('is-hidden', !ok);
+        if (ok) {
+          hits++;
+          var href = it.el.getAttribute('href');
+          if (searching && !shownSeen[href]) { shownSeen[href] = 1; shown++; }
+        }
+      });
+      var hide = searching && hits === 0;
+      if (g.archive) {
+        archiveHits = hits;
+        g.archive.classList.toggle('is-hidden', hide);
+      } else {
+        g.label.classList.toggle('is-hidden', hide);
+        g.list.classList.toggle('is-hidden', hide);
+      }
+    });
+
+    if (archive) {
+      if (searching) archive.open = archiveHits > 0;
+      else archive.open = archiveWasOpen;
+    }
+
+    noResults.style.display = searching && shown === 0 ? 'block' : 'none';
+    if (!searching) meta.textContent = '';
+    else if (shown === 0) meta.textContent = 'No matches';
+    else meta.innerHTML = '<b>' + shown + '</b> ' + (shown === 1 ? 'app' : 'apps') + ' match';
+  }
+
+  var wasSearching = false;
+  input.addEventListener('input', function () {
+    var nowSearching = norm(input.value).length > 0;
+    if (nowSearching && !wasSearching && archive) archiveWasOpen = archive.open;
+    wasSearching = nowSearching;
+    run();
+  });
+
+  function clear() {
+    input.value = '';
+    wasSearching = false;
+    run();
+    input.focus();
+  }
+
+  clearBtn.addEventListener('click', clear);
+
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); clear(); input.blur(); }
+    if (e.key === 'Enter') {
+      var first = document.querySelector('a.card:not(.is-hidden)');
+      if (first && norm(input.value)) { e.preventDefault(); window.open(first.href, '_blank'); }
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement !== input && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      input.focus();
+    }
+  });
+
+  if (archive) archive.addEventListener('toggle', function () {
+    if (!norm(input.value)) archiveWasOpen = archive.open;
+  });
+
+  // Support links like ?q=game
+  var initial = new URLSearchParams(location.search).get('q');
+  if (initial) { input.value = initial; wasSearching = true; run(); }
+})();
+</script>
 </body>
 </html>
