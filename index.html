@@ -1059,6 +1059,46 @@
 
   </div>
 
+  <details class="archive remote">
+    <summary class="section-label">Remote Access</summary>
+
+    <div class="cards">
+
+      <a class="card" data-keywords="remote access desktop computer pc tailscale tailremote control dan" href="https://dan-pc.follow-enigmatic.ts.net:7443" target="_blank"
+         style="--card-accent: #38bdf8;">
+        <div class="card-top">
+          <span class="card-icon">🖥️</span>
+          <span class="card-name">Dan's PC</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">dan-pc.follow-enigmatic.ts.net:7443</div>
+        <div class="card-desc">Remote access to Dan's PC through Tailscale and TailRemote.</div>
+        <div class="card-tags">
+          <span class="tag accent">Remote Access</span>
+          <span class="tag">Tailscale</span>
+          <span class="tag">TailRemote</span>
+        </div>
+      </a>
+
+      <a class="card" data-keywords="remote access desktop computer nuc pc tailscale tailremote control michelle" href="https://michelle-nuc.follow-enigmatic.ts.net:7443" target="_blank"
+         style="--card-accent: #f472b6;">
+        <div class="card-top">
+          <span class="card-icon">💻</span>
+          <span class="card-name">Michelle's PC</span>
+        </div>
+        <span class="card-arrow">→</span>
+        <div class="card-url">michelle-nuc.follow-enigmatic.ts.net:7443</div>
+        <div class="card-desc">Remote access to Michelle's PC through Tailscale and TailRemote.</div>
+        <div class="card-tags">
+          <span class="tag accent">Remote Access</span>
+          <span class="tag">Tailscale</span>
+          <span class="tag">TailRemote</span>
+        </div>
+      </a>
+
+    </div>
+  </details>
+
   <details class="archive">
     <summary class="section-label">Archived</summary>
 
@@ -1102,7 +1142,8 @@
     'dan':       'dan daniel dad daddy father husband',
     'web apps':  'family household home everyone shared web apps tools',
     'seasonal':  'seasonal holiday holidays event events',
-    'archived':  'archived archive old retired inactive past'
+    'archived':  'archived archive old retired inactive past',
+    'remote access': 'remote access tailscale tailremote desktop pc computer'
   };
 
   // Words in a card that imply who it is for, even outside that person's section.
@@ -1138,8 +1179,8 @@
   var clearBtn = document.getElementById('searchClear');
   var meta = document.getElementById('searchMeta');
   var noResults = document.getElementById('noResults');
-  var archive = document.querySelector('details.archive');
-  var archiveWasOpen = archive ? archive.open : false;
+  var archives = document.querySelectorAll('details.archive');
+  Array.prototype.forEach.call(archives, function (d) { d._wasOpen = d.open; });
 
   // Pair every section label with its card list.
   var groups = [];
@@ -1217,7 +1258,6 @@
     var modes = terms.map(modeFor);
     var shown = 0;
     var shownSeen = {};
-    var archiveHits = 0;
 
     groups.forEach(function (g) {
       var hits = 0;
@@ -1232,18 +1272,13 @@
       });
       var hide = searching && hits === 0;
       if (g.archive) {
-        archiveHits = hits;
         g.archive.classList.toggle('is-hidden', hide);
+        g.archive.open = searching ? hits > 0 : g.archive._wasOpen;
       } else {
         g.label.classList.toggle('is-hidden', hide);
         g.list.classList.toggle('is-hidden', hide);
       }
     });
-
-    if (archive) {
-      if (searching) archive.open = archiveHits > 0;
-      else archive.open = archiveWasOpen;
-    }
 
     noResults.style.display = searching && shown === 0 ? 'block' : 'none';
     if (!searching) meta.textContent = '';
@@ -1254,7 +1289,7 @@
   var wasSearching = false;
   input.addEventListener('input', function () {
     var nowSearching = norm(input.value).length > 0;
-    if (nowSearching && !wasSearching && archive) archiveWasOpen = archive.open;
+    if (nowSearching && !wasSearching) Array.prototype.forEach.call(archives, function (d) { d._wasOpen = d.open; });
     wasSearching = nowSearching;
     run();
   });
@@ -1283,8 +1318,10 @@
     }
   });
 
-  if (archive) archive.addEventListener('toggle', function () {
-    if (!norm(input.value)) archiveWasOpen = archive.open;
+  Array.prototype.forEach.call(archives, function (d) {
+    d.addEventListener('toggle', function () {
+      if (!norm(input.value)) d._wasOpen = d.open;
+    });
   });
 
   // Support links like ?q=game
